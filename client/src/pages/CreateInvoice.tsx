@@ -331,21 +331,36 @@ export default function CreateInvoice() {
                       {items.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="px-3 py-2">
-                            <Select
-                              value={item.medicationId}
-                              onValueChange={(value) => updateItem(index, 'medicationId', value)}
-                            >
-                              <SelectTrigger className="w-full h-8">
-                                <SelectValue placeholder="Select medication" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {medications.map((medication) => (
-                                  <SelectItem key={medication.id} value={medication.id}>
-                                    {medication.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <Input
+                              type="text"
+                              placeholder="Search medication..."
+                              value={item.medicationName}
+                              onChange={(e) => {
+                                const searchTerm = e.target.value.toLowerCase();
+                                const matchingMedication = medications.find(m => 
+                                  m.name.toLowerCase().includes(searchTerm)
+                                );
+                                if (matchingMedication) {
+                                  updateItem(index, 'medicationId', matchingMedication.id);
+                                } else if (e.target.value === "") {
+                                  updateItem(index, 'medicationId', "");
+                                  updateItem(index, 'medicationName', "");
+                                  updateItem(index, 'description', "");
+                                  updateItem(index, 'unitPrice', 0);
+                                } else {
+                                  updateItem(index, 'medicationName', e.target.value);
+                                }
+                              }}
+                              className="w-full h-8 text-xs"
+                              list={`medications-list-${index}`}
+                            />
+                            <datalist id={`medications-list-${index}`}>
+                              {medications.map((medication) => (
+                                <option key={medication.id} value={medication.name}>
+                                  {medication.name} - {medication.strength} {medication.dosageForm}
+                                </option>
+                              ))}
+                            </datalist>
                           </td>
                           
                           <td className="px-3 py-2 text-gray-600 text-xs">
