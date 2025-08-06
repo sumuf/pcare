@@ -467,21 +467,7 @@ export default function CreateInvoice() {
                   </CardContent>
                 </Card>
 
-                {/* Notes */}
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Notes</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Textarea
-                      placeholder="Additional notes..."
-                      value={invoiceData.notes}
-                      onChange={(e) => setInvoiceData({...invoiceData, notes: e.target.value})}
-                      rows={3}
-                      className="text-sm"
-                    />
-                  </CardContent>
-                </Card>
+                
 
                 {/* Action Buttons */}
                 <div className="space-y-2">
