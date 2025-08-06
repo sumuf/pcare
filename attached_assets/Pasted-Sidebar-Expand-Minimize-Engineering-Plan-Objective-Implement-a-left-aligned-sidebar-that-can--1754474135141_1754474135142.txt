@@ -1,0 +1,126 @@
+Sidebar Expand/Minimize – Engineering Plan
+🎯 Objective
+Implement a left-aligned sidebar that can:
+
+🟢 Expand to show icons + labels (default for desktop)
+
+🔵 Minimize (collapse) to show only icons
+
+🟠 Toggle via button or menu icon
+
+🟣 Remember state using local storage or context
+
+✅ UX Goals
+Device Type	Sidebar State
+Desktop	Expanded by default (can collapse)
+Tablet	Collapsed by default (expandable)
+Mobile	Hidden by default (slide-in drawer)
+
+🧱 Sidebar Behavior Requirements
+Feature	Description
+Toggle Button	Menu/hamburger icon at top-left or app bar
+Tooltip on Hover (collapsed)	Shows label when hovering icon
+Smooth Transition	200–300ms width animation
+Persistent State	Use localStorage or React Context
+Active Highlight	Active route has different background
+Icon Alignment	Centered when collapsed, left-aligned when expanded
+
+🗂️ Sidebar Layout Design
+scss
+Copy
+Edit
+[App Layout]
+┌──────────────────────────────┐
+│ Top AppBar (Pharmacy Name)  │
+├──────────────┬───────────────┤
+│ Sidebar      │ Main Content  │
+│ (collapsible)│               │
+└──────────────┴───────────────┘
+🧩 Sidebar State Options
+State	Width	Contents
+Expanded	240px	Icon + Label
+Collapsed	72px	Icon only (tooltip)
+
+Use useState or useContext:
+
+ts
+Copy
+Edit
+const [isSidebarOpen, setSidebarOpen] = useState(true)
+⚙️ Material UI Components & Utilities
+Component	Usage
+<Drawer>	Sidebar itself (permanent variant)
+<List>	Menu items
+<ListItemIcon>	Icons
+<ListItemText>	Labels (hide on collapse)
+<Tooltip>	Show label on hover when collapsed
+<IconButton>	Toggle open/close
+<Box> / <Grid>	Layout wrapping
+
+📦 Sidebar Menu Items (Example)
+ts
+Copy
+Edit
+const menuItems = [
+  { label: "Dashboard", icon: <DashboardIcon />, route: "/dashboard" },
+  { label: "Inventory", icon: <MedicationIcon />, route: "/inventory" },
+  { label: "Prescriptions", icon: <DescriptionIcon />, route: "/prescriptions" },
+  { label: "Patients", icon: <PeopleIcon />, route: "/patients" },
+  { label: "Reports", icon: <BarChartIcon />, route: "/reports" },
+  { label: "Invoices", icon: <ReceiptIcon />, route: "/invoices" },
+  { label: "Settings", icon: <SettingsIcon />, route: "/settings" }
+]
+🔐 Access Control (Optional)
+Show/hide certain menu items based on role (Admin, Pharmacist, Doctor):
+
+ts
+Copy
+Edit
+const visibleItems = menuItems.filter(item =>
+  userRole === "admin" || item.route !== "/settings"
+)
+💾 Sidebar State Persistence
+Use localStorage to remember sidebar state:
+
+ts
+Copy
+Edit
+useEffect(() => {
+  const saved = localStorage.getItem("sidebarOpen") === "true"
+  setSidebarOpen(saved)
+}, [])
+
+useEffect(() => {
+  localStorage.setItem("sidebarOpen", isSidebarOpen.toString())
+}, [isSidebarOpen])
+🎨 Transition Styling (with MUI sx or styled)
+ts
+Copy
+Edit
+<Drawer
+  variant="permanent"
+  sx={{
+    width: isSidebarOpen ? 240 : 72,
+    transition: 'width 0.3s',
+    overflowX: 'hidden',
+    '& .MuiDrawer-paper': {
+      width: isSidebarOpen ? 240 : 72,
+      transition: 'width 0.3s'
+    }
+  }}
+>
+🔁 Sidebar Toggle Button
+Place in the top AppBar or inside the sidebar:
+
+ts
+Copy
+Edit
+<IconButton onClick={() => setSidebarOpen(!isSidebarOpen)}>
+  {isSidebarOpen ? <ChevronLeftIcon /> : <MenuIcon />}
+</IconButton>
+🧪 UX Enhancements
+Feature	Benefit
+Hover expand (optional)	Automatically expands when hovered
+Keyboard nav	Tab key support for accessibility
+Mobile swipe support	For responsive sidebar slide-in
+Tooltips	Helps with icons-only state
