@@ -45,6 +45,11 @@ const navigationItems = [
     icon: Users,
   },
   {
+    name: "Create Invoice",
+    href: "/invoices/create",
+    icon: Receipt,
+  },
+  {
     name: "Invoices",
     href: "/invoices",
     icon: Receipt,
