@@ -416,18 +416,24 @@ export default function CreateInvoice() {
                 {items.length === 0 && (
                   <div className="text-center py-8 text-gray-500">
                     <FileText className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                    <p className="text-sm">No items added yet</p>
+                    <p className="text-sm mb-4">No items added yet</p>
+                    <Button type="button" onClick={addItem} size="sm" className="flex items-center gap-2 h-8">
+                      <Plus className="w-4 h-4" />
+                      Add Item
+                    </Button>
                   </div>
                 )}
               </div>
 
-              {/* Add Item Button */}
-              <div className="flex justify-end">
-                <Button type="button" onClick={addItem} size="sm" className="flex items-center gap-2 h-8">
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </Button>
-              </div>
+              {/* Add Item Button - Only show when items exist */}
+              {items.length > 0 && (
+                <div className="flex justify-end">
+                  <Button type="button" onClick={addItem} size="sm" className="flex items-center gap-2 h-8">
+                    <Plus className="w-4 h-4" />
+                    Add Item
+                  </Button>
+                </div>
+              )}
 
               {/* Summary Section */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
