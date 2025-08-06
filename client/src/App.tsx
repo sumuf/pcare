@@ -12,6 +12,7 @@ import Inventory from "@/pages/Inventory";
 import Prescriptions from "@/pages/Prescriptions";
 import Patients from "@/pages/Patients";
 import Invoices from "@/pages/Invoices";
+import CreateInvoice from "@/pages/CreateInvoice";
 import Reports from "@/pages/Reports";
 import Settings from "@/pages/Settings";
 
@@ -39,6 +40,7 @@ function AuthenticatedApp() {
         <Route path="/prescriptions" component={Prescriptions} />
         <Route path="/patients" component={Patients} />
         <Route path="/invoices" component={Invoices} />
+        <Route path="/invoices/create" component={CreateInvoice} />
         <Route path="/reports" component={Reports} />
         <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
