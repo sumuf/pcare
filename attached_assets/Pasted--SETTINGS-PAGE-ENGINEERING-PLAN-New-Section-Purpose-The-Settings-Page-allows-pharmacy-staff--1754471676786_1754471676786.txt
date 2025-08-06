@@ -1,0 +1,89 @@
+ SETTINGS PAGE — ENGINEERING PLAN (New Section)
+🎯 Purpose
+The Settings Page allows pharmacy staff (primarily Admins) to configure and manage non-patient-related system preferences such as user profiles, pharmacy information, printing preferences, invoice branding, and security settings. It helps ensure flexibility, customization, and better control over system operations.
+
+✅ Key Features of the Settings Page
+Feature Group	Description
+User Profile Settings	Manage personal info, change password, profile picture
+Pharmacy Info Settings	Edit pharmacy name, address, contact, logo
+Invoice Configuration	Set invoice prefix, tax %, footer note, print style
+Printer Preferences	Choose default printer, layout, or ESC/P settings
+Theme & UI Settings	Toggle dark/light mode, font size
+Security Settings	2FA toggle, session timeout, login alerts
+Role & Permission Control (Admin only)	Manage user roles & access levels
+Backup & Export Options	Export database backup or download logs
+System Logs	View activity logs, login history
+
+🧱 Page Structure (UI Layout using Material UI)
+pgsql
+Copy
+Edit
+/settings
+  ├── Profile
+  ├── Pharmacy Info
+  ├── Invoice
+  ├── Print Settings
+  ├── Theme & Preferences
+  ├── Security
+  ├── User Roles (Admin only)
+  ├── Logs & Backup
+Each tab/panel will load via client-side routing or tabbed navigation.
+
+🔐 Role-Based Access Control (RBAC)
+Role	Access to Settings Features
+Admin	Full access: all settings
+Pharmacist	Profile, pharmacy info (read-only), print settings
+Doctor	Profile settings only
+
+🧾 Settings Data Model (Conceptual)
+Model	Fields
+User	name, email, role, passwordHash, avatar
+PharmacySettings	name, logo, address, contact, taxPercent
+InvoiceSettings	prefix, footerNote, tax, printLayoutType
+Preferences	darkMode, language, fontSize
+Logs	action, userId, timestamp, ip
+PrinterSettings	defaultPrinter, dotMatrixMode, escpOptions
+
+Use Prisma to define these models and store them in PostgreSQL.
+
+🔧 API Routes (Express or Next.js)
+Endpoint	Method	Description
+/api/settings/profile	GET/PUT	Get or update user profile
+/api/settings/pharmacy	GET/PUT	Update pharmacy name, logo, etc.
+/api/settings/invoice	GET/PUT	Update invoice configuration
+/api/settings/printer	GET/PUT	Update printer preferences
+/api/settings/theme	PUT	Save dark mode/UI choices
+/api/settings/security	PUT	Enable 2FA, change password
+/api/settings/roles	GET/PUT	(Admin) Update user roles
+/api/settings/logs	GET	View activity logs
+/api/settings/backup	GET	Download DB/exported data
+
+🖥️ UI/UX Best Practices
+Use Material UI Tabs or Accordion to separate settings logically
+
+Use MUI Switches, Sliders, and Selects for toggles and preferences
+
+Enable real-time save (auto-save or save button)
+
+Use toast notifications for success/failure messages
+
+Allow logo/image upload with preview
+
+Add a Reset to Default button for configurable options
+
+🔐 Security Considerations
+Always require authentication to access /settings
+
+Restrict access to admin-only tabs with middleware
+
+Encrypt sensitive settings (e.g., SMTP credentials)
+
+Use server-side validation for changes (Zod/Yup)
+
+📦 Integration Points
+Feature	Depends On
+Invoice generation	Uses Invoice Settings (prefix, footer, tax)
+Printing	Uses Printer Settings
+User management	Uses Role settings
+Dashboard	Pulls pharmacy name/logo for display
+Reports	Logs integration
