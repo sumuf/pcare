@@ -292,30 +292,6 @@ export default function CreateInvoice() {
                 </div>
               </div>
 
-              {/* Date Controls */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="issueDate" className="text-sm font-medium">Issue Date</Label>
-                  <Input
-                    id="issueDate"
-                    type="date"
-                    value={invoiceData.issueDate}
-                    onChange={(e) => setInvoiceData({...invoiceData, issueDate: e.target.value})}
-                    className="mt-1 h-9"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="dueDate" className="text-sm font-medium">Due Date</Label>
-                  <Input
-                    id="dueDate"
-                    type="date"
-                    value={invoiceData.dueDate}
-                    onChange={(e) => setInvoiceData({...invoiceData, dueDate: e.target.value})}
-                    className="mt-1 h-9"
-                  />
-                </div>
-              </div>
-
               {/* Invoice Items Table */}
               <div className="rounded-md shadow-sm overflow-hidden border">
                 <div className="bg-gray-50 px-4 py-2 border-b">
