@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -82,6 +83,7 @@ export default function Invoices() {
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: invoices, isLoading } = useQuery({
     queryKey: ["/api/invoices"],
@@ -118,7 +120,14 @@ export default function Invoices() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InvoiceFormData) => {
-      await apiRequest("POST", "/api/invoices", data);
+      // Transform data to proper format for backend
+      const transformedData = {
+        ...data,
+        issueDate: new Date(data.issueDate + 'T00:00:00Z'),
+        dueDate: data.dueDate ? new Date(data.dueDate + 'T00:00:00Z') : null,
+        createdBy: user?.id || ""
+      };
+      await apiRequest("POST", "/api/invoices", transformedData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/invoices"] });

@@ -1,82 +1,122 @@
 import { Link, useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 import { 
   LayoutDashboard, 
-  Package, 
+  Pill, 
   FileText, 
   Users, 
   Receipt, 
   BarChart3, 
   Settings,
-  Pill
+  LogOut
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const navigationItems = [
-  { path: "/", label: "Overview", icon: LayoutDashboard, section: "Dashboard" },
-  { path: "/inventory", label: "Inventory", icon: Package, section: "Operations" },
-  { path: "/prescriptions", label: "Prescriptions", icon: FileText, section: "Operations" },
-  { path: "/patients", label: "Patients", icon: Users, section: "Operations" },
-  { path: "/invoices", label: "Invoices", icon: Receipt, section: "Operations" },
-  { path: "/reports", label: "Reports", icon: BarChart3, section: "Management" },
-  { path: "/settings", label: "Settings", icon: Settings, section: "Management" },
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "Inventory",
+    href: "/inventory",
+    icon: Pill,
+  },
+  {
+    name: "Prescriptions",
+    href: "/prescriptions",
+    icon: FileText,
+  },
+  {
+    name: "Patients",
+    href: "/patients",
+    icon: Users,
+  },
+  {
+    name: "Invoices",
+    href: "/invoices",
+    icon: Receipt,
+  },
+  {
+    name: "Reports",
+    href: "/reports",
+    icon: BarChart3,
+  },
+  {
+    name: "Settings",
+    href: "/settings",
+    icon: Settings,
+  },
 ];
 
 export default function Sidebar() {
   const [location] = useLocation();
-  
-  const isActive = (path: string) => {
-    if (path === "/" && location === "/") return true;
-    if (path !== "/" && location.startsWith(path)) return true;
-    return false;
-  };
-
-  const groupedItems = navigationItems.reduce((acc, item) => {
-    if (!acc[item.section]) acc[item.section] = [];
-    acc[item.section].push(item);
-    return acc;
-  }, {} as Record<string, typeof navigationItems>);
+  const { user } = useAuth();
 
   return (
-    <div className="w-64 bg-white shadow-lg border-r border-gray-200 flex-shrink-0">
-      {/* Header */}
-      <div className="p-6 border-b border-gray-200">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-            <Pill className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-lg font-semibold text-gray-900">PharmaCare</h1>
-            <p className="text-sm text-gray-500">Management System</p>
-          </div>
-        </div>
+    <div className="w-64 bg-white dark:bg-gray-800 shadow-lg">
+      <div className="p-6">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          PharmaCare
+        </h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          Management System
+        </p>
       </div>
       
-      {/* Navigation */}
       <nav className="mt-6">
-        {Object.entries(groupedItems).map(([section, items]) => (
-          <div key={section} className="mb-6">
-            <div className="px-4 mb-3">
-              <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                {section}
-              </h3>
-            </div>
-            {items.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item.path);
-              
-              return (
-                <Link
-                  key={item.path}
-                  href={item.path}
-                  className={`navbar-item ${active ? 'active' : ''}`}
-                >
-                  <Icon className="w-5 h-5 mr-3" />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+        <div className="px-3">
+          {navigationItems.map((item) => {
+            const isActive = location === item.href;
+            return (
+              <Link key={item.name} href={item.href}>
+                <div className={cn(
+                  "flex items-center px-3 py-2 text-sm font-medium rounded-md mb-1 transition-colors cursor-pointer",
+                  isActive
+                    ? "bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300"
+                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                )}>
+                  <item.icon className="mr-3 h-5 w-5" />
+                  {item.name}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
+
+      <div className="absolute bottom-0 w-64 p-4">
+        <div className="border-t dark:border-gray-700 pt-4">
+          <div className="flex items-center space-x-3 mb-3">
+            {user?.profileImageUrl && (
+              <img 
+                src={user.profileImageUrl} 
+                alt="Profile" 
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                {user?.firstName} {user?.lastName}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                {user?.role}
+              </p>
+            </div>
+          </div>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="w-full justify-start"
+            onClick={() => window.location.href = "/api/logout"}
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

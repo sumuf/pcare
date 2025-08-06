@@ -13,6 +13,7 @@ import Prescriptions from "@/pages/Prescriptions";
 import Patients from "@/pages/Patients";
 import Invoices from "@/pages/Invoices";
 import Reports from "@/pages/Reports";
+import Settings from "@/pages/Settings";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -39,6 +40,7 @@ function AuthenticatedApp() {
         <Route path="/patients" component={Patients} />
         <Route path="/invoices" component={Invoices} />
         <Route path="/reports" component={Reports} />
+        <Route path="/settings" component={Settings} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
