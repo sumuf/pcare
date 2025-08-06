@@ -405,7 +405,6 @@ export default function CreateInvoice() {
                               <Input
                                 type="text"
                                 placeholder="Search by name, strength, or form..."
-                                value={item.medicationName || ""}
                                 onChange={(e) => {
                                   const searchValue = e.target.value;
                                   updateItem(index, 'medicationName', searchValue);
@@ -426,15 +425,18 @@ export default function CreateInvoice() {
                                   
                                   if (matchingMedication && searchValue === matchingMedication.name) {
                                     updateItem(index, 'medicationId', matchingMedication.id);
+                                  } else {
+                                    // Clear medication ID when typing doesn't match any medication exactly
+                                    updateItem(index, 'medicationId', "");
                                   }
                                 }}
-                                onBlur={(e) => {
-                                  const searchTerm = e.target.value.toLowerCase();
-                                  const exactMatch = medications.find(m => 
-                                    m.name.toLowerCase() === searchTerm
-                                  );
-                                  if (exactMatch) {
-                                    updateItem(index, 'medicationId', exactMatch.id);
+                                onFocus={() => {
+                                  // Clear the field when user focuses to allow easy retyping
+                                  if (item.medicationId) {
+                                    updateItem(index, 'medicationName', "");
+                                    updateItem(index, 'medicationId', "");
+                                    updateItem(index, 'description', "");
+                                    updateItem(index, 'unitPrice', 0);
                                   }
                                 }}
                                 className="w-full h-8 text-xs pr-6"
