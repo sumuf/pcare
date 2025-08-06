@@ -218,6 +218,22 @@ export const insertInvoiceSchema = createInsertSchema(invoices).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  issueDate: z.union([z.string(), z.date()]).transform(val => {
+    if (typeof val === 'string') {
+      return new Date(val);
+    }
+    return val;
+  }),
+  dueDate: z.union([z.string(), z.date(), z.null(), z.undefined()]).transform(val => {
+    if (typeof val === 'string' && val) {
+      return new Date(val);
+    }
+    if (val === null || val === undefined || val === '') {
+      return null;
+    }
+    return val;
+  }).optional(),
 });
 
 export const insertInvoiceItemSchema = createInsertSchema(invoiceItems).omit({

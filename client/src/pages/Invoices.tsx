@@ -20,6 +20,7 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -120,11 +121,9 @@ export default function Invoices() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InvoiceFormData) => {
-      // Transform data to proper format for backend
+      // Transform data - let the server handle date conversion
       const transformedData = {
         ...data,
-        issueDate: new Date(data.issueDate + 'T00:00:00Z'),
-        dueDate: data.dueDate ? new Date(data.dueDate + 'T00:00:00Z') : null,
         createdBy: user?.id || ""
       };
       await apiRequest("POST", "/api/invoices", transformedData);
@@ -280,6 +279,9 @@ export default function Invoices() {
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Invoice</DialogTitle>
+              <DialogDescription>
+                Create a new invoice by selecting a patient and adding medication items.
+              </DialogDescription>
             </DialogHeader>
             
             <Form {...form}>
