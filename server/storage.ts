@@ -53,6 +53,7 @@ export interface IStorage {
   
   // Invoice operations
   getInvoices(): Promise<any[]>;
+  getInvoicesByCreatedBy(userId: string): Promise<any[]>;
   getInvoice(id: string): Promise<any | undefined>;
   createInvoice(invoice: InsertInvoice, items: InsertInvoiceItem[]): Promise<Invoice>;
   updateInvoice(id: string, invoice: Partial<InsertInvoice>): Promise<Invoice>;
@@ -294,6 +295,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: invoices.id,
         invoiceNumber: invoices.invoiceNumber,
+        patientId: invoices.patientId,
         totalAmount: invoices.totalAmount,
         taxAmount: invoices.taxAmount,
         discountAmount: invoices.discountAmount,
@@ -301,13 +303,21 @@ export class DatabaseStorage implements IStorage {
         issueDate: invoices.issueDate,
         dueDate: invoices.dueDate,
         paidDate: invoices.paidDate,
+        createdBy: invoices.createdBy,
+        printCount: invoices.printCount,
         notes: invoices.notes,
         createdAt: invoices.createdAt,
+        updatedAt: invoices.updatedAt,
         patient: {
           id: patients.id,
           patientId: patients.patientId,
           firstName: patients.firstName,
           lastName: patients.lastName,
+          email: patients.email,
+          phone: patients.phone,
+          address: patients.address,
+          dateOfBirth: patients.dateOfBirth,
+          gender: patients.gender,
         },
       })
       .from(invoices)
@@ -320,6 +330,7 @@ export class DatabaseStorage implements IStorage {
       .select({
         id: invoices.id,
         invoiceNumber: invoices.invoiceNumber,
+        patientId: invoices.patientId,
         totalAmount: invoices.totalAmount,
         taxAmount: invoices.taxAmount,
         discountAmount: invoices.discountAmount,
@@ -327,8 +338,11 @@ export class DatabaseStorage implements IStorage {
         issueDate: invoices.issueDate,
         dueDate: invoices.dueDate,
         paidDate: invoices.paidDate,
+        createdBy: invoices.createdBy,
+        printCount: invoices.printCount,
         notes: invoices.notes,
         createdAt: invoices.createdAt,
+        updatedAt: invoices.updatedAt,
         patient: {
           id: patients.id,
           patientId: patients.patientId,
@@ -337,6 +351,8 @@ export class DatabaseStorage implements IStorage {
           phone: patients.phone,
           email: patients.email,
           address: patients.address,
+          dateOfBirth: patients.dateOfBirth,
+          gender: patients.gender,
         },
       })
       .from(invoices)
@@ -386,6 +402,41 @@ export class DatabaseStorage implements IStorage {
       .where(eq(invoices.id, id))
       .returning();
     return updatedInvoice;
+  }
+
+  async getInvoicesByCreatedBy(userId: string): Promise<Invoice[]> {
+    return await db.select({
+      id: invoices.id,
+      invoiceNumber: invoices.invoiceNumber,
+      patientId: invoices.patientId,
+      totalAmount: invoices.totalAmount,
+      taxAmount: invoices.taxAmount,
+      discountAmount: invoices.discountAmount,
+      status: invoices.status,
+      issueDate: invoices.issueDate,
+      dueDate: invoices.dueDate,
+      paidDate: invoices.paidDate,
+      createdBy: invoices.createdBy,
+      printCount: invoices.printCount,
+      notes: invoices.notes,
+      createdAt: invoices.createdAt,
+      updatedAt: invoices.updatedAt,
+      patient: {
+        id: patients.id,
+        patientId: patients.patientId,
+        firstName: patients.firstName,
+        lastName: patients.lastName,
+        email: patients.email,
+        phone: patients.phone,
+        address: patients.address,
+        dateOfBirth: patients.dateOfBirth,
+        gender: patients.gender,
+      }
+    })
+    .from(invoices)
+    .leftJoin(patients, eq(invoices.patientId, patients.id))
+    .where(eq(invoices.createdBy, userId))
+    .orderBy(desc(invoices.createdAt));
   }
 
   async deleteInvoice(id: string): Promise<void> {

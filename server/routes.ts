@@ -278,9 +278,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Invoice routes
-  app.get('/api/invoices', isAuthenticated, async (req, res) => {
+  app.get('/api/invoices', isAuthenticated, async (req: any, res) => {
     try {
-      const invoices = await storage.getInvoices();
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Check if user has proper role to access invoices (Pharmacist or Admin only)
+      if (!user || (user.role !== 'pharmacist' && user.role !== 'admin')) {
+        return res.status(403).json({ message: "Access denied. Only Pharmacists and Admins can view invoices." });
+      }
+
+      let invoices;
+      if (user.role === 'admin') {
+        // Admin can see all invoices
+        invoices = await storage.getInvoices();
+      } else {
+        // Pharmacist can only see invoices they created
+        invoices = await storage.getInvoicesByCreatedBy(userId);
+      }
+      
       res.json(invoices);
     } catch (error) {
       console.error("Error fetching invoices:", error);

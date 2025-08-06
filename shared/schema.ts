@@ -119,6 +119,7 @@ export const invoices = pgTable("invoices", {
   dueDate: timestamp("due_date"),
   paidDate: timestamp("paid_date"),
   createdBy: varchar("created_by").references(() => users.id).notNull(),
+  printCount: integer("print_count").default(0).notNull(),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),

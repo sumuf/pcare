@@ -227,11 +227,178 @@ export default function Invoices() {
   };
 
   const handlePrintInvoice = () => {
-    window.print();
+    // Create a print-friendly version of the invoice
+    const printContent = document.createElement('div');
+    printContent.innerHTML = `
+      <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+        <div style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px;">
+          <h1 style="color: #2563eb; margin: 0;">PharmaCare Management System</h1>
+          <p style="margin: 5px 0;">Complete Pharmacy Solutions</p>
+        </div>
+        ${viewInvoice ? `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <div>
+              <h2 style="color: #333;">Invoice ${viewInvoice.invoiceNumber}</h2>
+              <p>Issue Date: ${new Date(viewInvoice.issueDate).toLocaleDateString()}</p>
+              ${viewInvoice.dueDate ? `<p>Due Date: ${new Date(viewInvoice.dueDate).toLocaleDateString()}</p>` : ''}
+            </div>
+            <div style="text-align: right;">
+              <div style="background: #f3f4f6; padding: 8px 16px; border-radius: 4px; display: inline-block;">
+                Status: ${viewInvoice.status.toUpperCase()}
+              </div>
+            </div>
+          </div>
+          <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px;">
+            <h3 style="margin-top: 0;">Bill To:</h3>
+            <p style="font-weight: bold; margin: 5px 0;">${viewInvoice.patient?.firstName} ${viewInvoice.patient?.lastName}</p>
+            <p style="margin: 5px 0;">Patient ID: ${viewInvoice.patient?.patientId}</p>
+            ${viewInvoice.patient?.address ? `<p style="margin: 5px 0;">${viewInvoice.patient.address}</p>` : ''}
+            ${viewInvoice.patient?.phone ? `<p style="margin: 5px 0;">Phone: ${viewInvoice.patient.phone}</p>` : ''}
+          </div>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <thead>
+              <tr style="background: #f3f4f6;">
+                <th style="border: 1px solid #e5e7eb; padding: 12px; text-align: left;">Medication</th>
+                <th style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">Qty</th>
+                <th style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">Unit Price</th>
+                <th style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${viewInvoice.items?.map((item: any) => `
+                <tr>
+                  <td style="border: 1px solid #e5e7eb; padding: 12px;">
+                    <div style="font-weight: bold;">${item.medication?.name}</div>
+                    <div style="color: #6b7280; font-size: 14px;">${item.medication?.strength}</div>
+                  </td>
+                  <td style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">${item.quantity}</td>
+                  <td style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">$${parseFloat(item.unitPrice).toFixed(2)}</td>
+                  <td style="border: 1px solid #e5e7eb; padding: 12px; text-align: right;">$${parseFloat(item.totalPrice).toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div style="display: flex; justify-content: flex-end;">
+            <div style="width: 300px;">
+              <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>Subtotal:</span>
+                <span>$${(parseFloat(viewInvoice.totalAmount) - parseFloat(viewInvoice.taxAmount) + parseFloat(viewInvoice.discountAmount)).toFixed(2)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>Discount:</span>
+                <span>-$${parseFloat(viewInvoice.discountAmount).toFixed(2)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>Tax:</span>
+                <span>$${parseFloat(viewInvoice.taxAmount).toFixed(2)}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin: 10px 0; font-weight: bold; font-size: 18px; border-top: 2px solid #333; padding-top: 10px;">
+                <span>Total:</span>
+                <span>$${parseFloat(viewInvoice.totalAmount).toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+          ${viewInvoice.notes ? `
+            <div style="margin-top: 30px;">
+              <h3>Notes:</h3>
+              <p>${viewInvoice.notes}</p>
+            </div>
+          ` : ''}
+          <div style="margin-top: 40px; text-align: center; border-top: 1px solid #e5e7eb; padding-top: 20px; color: #6b7280;">
+            <p>Thank you for choosing PharmaCare Management System</p>
+            <p style="font-size: 14px;">This invoice was generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Invoice ${viewInvoice?.invoiceNumber}</title>
+            <style>
+              @media print {
+                body { margin: 0; }
+                .no-print { display: none !important; }
+              }
+            </style>
+          </head>
+          <body>
+            ${printContent.innerHTML}
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    }
   };
 
   const handleUpdateStatus = (invoiceId: string, status: string) => {
     updateMutation.mutate({ id: invoiceId, data: { status } });
+  };
+
+  const handleDownloadPDF = () => {
+    // Simple HTML-to-PDF download using browser's print-to-PDF functionality
+    const printContent = document.createElement('div');
+    printContent.innerHTML = `
+      <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+        <div style="text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 20px;">
+          <h1 style="color: #2563eb; margin: 0;">PharmaCare Management System</h1>
+          <p style="margin: 5px 0;">Complete Pharmacy Solutions</p>
+        </div>
+        ${viewInvoice ? `
+          <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <div>
+              <h2 style="color: #333;">Invoice ${viewInvoice.invoiceNumber}</h2>
+              <p>Issue Date: ${new Date(viewInvoice.issueDate).toLocaleDateString()}</p>
+              ${viewInvoice.dueDate ? `<p>Due Date: ${new Date(viewInvoice.dueDate).toLocaleDateString()}</p>` : ''}
+            </div>
+            <div style="text-align: right;">
+              <div style="background: #f3f4f6; padding: 8px 16px; border-radius: 4px; display: inline-block;">
+                Status: ${viewInvoice.status.toUpperCase()}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <title>Invoice ${viewInvoice?.invoiceNumber} - Download</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              @media print { body { margin: 0; } }
+            </style>
+          </head>
+          <body>
+            ${printContent.innerHTML}
+            <script>
+              window.onload = function() {
+                setTimeout(function() {
+                  window.print();
+                }, 500);
+              }
+            </script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+
+    toast({
+      title: "PDF Download",
+      description: "Use your browser's print dialog to save as PDF",
+    });
   };
 
   const getStatusBadge = (status: string) => {
@@ -741,6 +908,9 @@ export default function Invoices() {
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Invoice Details</DialogTitle>
+            <DialogDescription>
+              View complete invoice details, print, or download as PDF.
+            </DialogDescription>
           </DialogHeader>
           
           {viewInvoice && (
@@ -842,7 +1012,10 @@ export default function Invoices() {
                   <Printer className="w-4 h-4 mr-2" />
                   Print
                 </Button>
-                <Button variant="outline">
+                <Button 
+                  variant="outline"
+                  onClick={() => handleDownloadPDF()}
+                >
                   <Download className="w-4 h-4 mr-2" />
                   Download PDF
                 </Button>
