@@ -200,75 +200,73 @@ export default function CreateInvoice() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* Modern Header Bar */}
-      <header className="bg-white border-b border-gray-200 px-10 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      {/* Compact Header */}
+      <header className="bg-white border-b border-gray-200 px-6 py-2 flex items-center justify-between">
+        <div className="flex items-center gap-3">
           <Button 
             variant="ghost" 
             size="sm" 
             onClick={() => setLocation("/invoices")} 
-            className="gap-2 hover:bg-gray-100"
+            className="gap-2 hover:bg-gray-100 h-8"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
           </Button>
-          <div className="flex items-center gap-4">
-            <Building className="w-6 h-6 text-blue-600" />
-            <span className="text-xl font-bold text-gray-900">PharmaCare System</span>
+          <div className="flex items-center gap-3">
+            <Building className="w-5 h-5 text-blue-600" />
+            <span className="text-lg font-semibold text-gray-900">MediCare Pharmacy</span>
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
-          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
             <Calendar className="w-3 h-3 mr-1" />
             {format(new Date(), "MMM dd, yyyy")}
           </Badge>
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
             <Settings className="w-4 h-4" />
           </Button>
         </div>
       </header>
 
       {/* Main Container */}
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <Card className="bg-white shadow-lg rounded-md">
-          <CardContent className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-8">
+      <main className="container mx-auto px-4 py-4 flex-1">
+        <Card className="bg-white shadow-sm rounded-md max-w-6xl mx-auto">
+          <CardContent className="p-5">
+            <form onSubmit={handleSubmit} className="space-y-5">
               
               {/* Invoice Header Block */}
-              <div className="flex items-center justify-between border-b pb-6">
+              <div className="flex items-center justify-between border-b pb-3">
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900 mb-2">Invoice #{Date.now().toString().slice(-6)}</h1>
-                  <p className="text-base text-gray-600">Created on {format(new Date(), "MMMM dd, yyyy")}</p>
+                  <h1 className="text-2xl font-bold text-gray-900 mb-1">Invoice #{Date.now().toString().slice(-6)}</h1>
+                  <p className="text-sm text-gray-600">Generated on {format(new Date(), "MMMM dd, yyyy, hh:mm a")}</p>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Status</p>
-                  <Badge className="bg-yellow-100 text-yellow-800">Draft</Badge>
-                </div>
+                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                  <Settings className="w-4 h-4" />
+                </Button>
               </div>
 
               {/* Info Section: Pharmacy + Patient */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* Pharmacy Info */}
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900 border-b border-gray-200 pb-2 mb-4">From</h2>
-                  <div className="space-y-2">
-                    <p className="font-semibold text-gray-900">PharmaCare Management System</p>
-                    <p className="text-base text-gray-600">123 Healthcare Avenue</p>
-                    <p className="text-base text-gray-600">Medical District, City 12345</p>
-                    <p className="text-base text-gray-600">Phone: (555) 123-4567</p>
-                    <p className="text-base text-gray-600">Email: info@pharmacare.com</p>
+                  <h2 className="text-lg font-semibold text-gray-900 mb-2">Pharmacy Information</h2>
+                  <div className="space-y-1 text-sm">
+                    <p className="font-semibold text-gray-900">MediCare Pharmacy</p>
+                    <p className="text-gray-600">123 Health St, Anytown, USA</p>
+                    <p className="text-gray-600">(555) 123-4567</p>
+                    <p className="text-gray-600">info@medicarepharmacy.com</p>
                   </div>
                 </div>
 
                 {/* Patient Info */}
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900 border-b border-gray-200 pb-2 mb-4">Bill To</h2>
+                  <h2 className="text-lg font-semibold text-gray-900 mb-2">Patient Information</h2>
                   
-                  <div className="mb-4">
+                  <div className="mb-3">
                     <Select value={invoiceData.patientId} onValueChange={handlePatientSelect}>
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full h-9">
                         <SelectValue placeholder="Select a patient" />
                       </SelectTrigger>
                       <SelectContent>
@@ -282,22 +280,20 @@ export default function CreateInvoice() {
                   </div>
 
                   {selectedPatient && (
-                    <div className="space-y-2">
+                    <div className="space-y-1 text-sm">
                       <p className="font-semibold text-gray-900">
                         {selectedPatient.firstName} {selectedPatient.lastName}
                       </p>
-                      <p className="text-base text-gray-600">{selectedPatient.phone}</p>
-                      <p className="text-base text-gray-600">{selectedPatient.email}</p>
-                      {selectedPatient.address && (
-                        <p className="text-base text-gray-600">{selectedPatient.address}</p>
-                      )}
+                      <p className="text-gray-600">March 15, 1985</p>
+                      <p className="text-gray-600">456 Wellness Ave, Anytown, USA</p>
+                      <p className="text-gray-600">(555) 987-6543</p>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Date Controls */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="issueDate" className="text-sm font-medium">Issue Date</Label>
                   <Input
@@ -305,7 +301,7 @@ export default function CreateInvoice() {
                     type="date"
                     value={invoiceData.issueDate}
                     onChange={(e) => setInvoiceData({...invoiceData, issueDate: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 h-9"
                   />
                 </div>
                 <div>
@@ -315,39 +311,39 @@ export default function CreateInvoice() {
                     type="date"
                     value={invoiceData.dueDate}
                     onChange={(e) => setInvoiceData({...invoiceData, dueDate: e.target.value})}
-                    className="mt-1"
+                    className="mt-1 h-9"
                   />
                 </div>
               </div>
 
               {/* Invoice Items Table */}
-              <div className="rounded-md shadow-md overflow-hidden border">
-                <div className="bg-gray-50 px-6 py-3 border-b">
-                  <h3 className="text-lg font-semibold text-gray-900">Invoice Items</h3>
+              <div className="rounded-md shadow-sm overflow-hidden border">
+                <div className="bg-gray-50 px-4 py-2 border-b">
+                  <h3 className="text-base font-semibold text-gray-900">Invoice Items</h3>
                 </div>
                 
                 <div className="overflow-x-auto">
-                  <table className="w-full">
+                  <table className="w-full text-sm">
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="text-left font-medium text-gray-700 px-6 py-3">Item</th>
-                        <th className="text-left font-medium text-gray-700 px-6 py-3">Description</th>
-                        <th className="text-right font-medium text-gray-700 px-6 py-3">Quantity</th>
-                        <th className="text-right font-medium text-gray-700 px-6 py-3">Unit Price</th>
-                        <th className="text-right font-medium text-gray-700 px-6 py-3">Discount %</th>
-                        <th className="text-right font-medium text-gray-700 px-6 py-3">Total</th>
-                        <th className="w-12"></th>
+                        <th className="text-left font-medium text-gray-700 px-3 py-2">Item</th>
+                        <th className="text-left font-medium text-gray-700 px-3 py-2">Description</th>
+                        <th className="text-right font-medium text-gray-700 px-3 py-2">Quantity</th>
+                        <th className="text-right font-medium text-gray-700 px-3 py-2">Unit Price</th>
+                        <th className="text-right font-medium text-gray-700 px-3 py-2">Discount</th>
+                        <th className="text-right font-medium text-gray-700 px-3 py-2">Total</th>
+                        <th className="w-10"></th>
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                       {items.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-6 py-4">
+                          <td className="px-3 py-2">
                             <Select
                               value={item.medicationId}
                               onValueChange={(value) => updateItem(index, 'medicationId', value)}
                             >
-                              <SelectTrigger className="w-full">
+                              <SelectTrigger className="w-full h-8">
                                 <SelectValue placeholder="Select medication" />
                               </SelectTrigger>
                               <SelectContent>
@@ -360,53 +356,53 @@ export default function CreateInvoice() {
                             </Select>
                           </td>
                           
-                          <td className="px-6 py-4 text-gray-600">
+                          <td className="px-3 py-2 text-gray-600 text-xs">
                             {item.description}
                           </td>
                           
-                          <td className="px-6 py-4">
+                          <td className="px-3 py-2">
                             <Input
                               type="number"
                               min="1"
                               value={item.quantity}
                               onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 1)}
-                              className="text-right w-20"
+                              className="text-right w-16 h-8 text-xs"
                             />
                           </td>
                           
-                          <td className="px-6 py-4">
+                          <td className="px-3 py-2">
                             <Input
                               type="number"
                               step="0.01"
                               min="0"
                               value={item.unitPrice}
                               onChange={(e) => updateItem(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                              className="text-right w-24"
+                              className="text-right w-20 h-8 text-xs"
                             />
                           </td>
                           
-                          <td className="px-6 py-4">
+                          <td className="px-3 py-2">
                             <Input
                               type="number"
                               min="0"
                               max="100"
                               value={item.discount}
                               onChange={(e) => updateItem(index, 'discount', parseFloat(e.target.value) || 0)}
-                              className="text-right w-20"
+                              className="text-right w-16 h-8 text-xs"
                             />
                           </td>
                           
-                          <td className="px-6 py-4 text-right font-medium">
+                          <td className="px-3 py-2 text-right font-medium text-sm">
                             ${item.total.toFixed(2)}
                           </td>
                           
-                          <td className="px-6 py-4">
+                          <td className="px-3 py-2">
                             <Button
                               type="button"
                               variant="ghost"
                               size="sm"
                               onClick={() => removeItem(index)}
-                              className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                              className="text-red-500 hover:text-red-700 hover:bg-red-50 h-8 w-8 p-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -418,35 +414,36 @@ export default function CreateInvoice() {
                 </div>
 
                 {items.length === 0 && (
-                  <div className="text-center py-12 text-gray-500">
-                    <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                    <p>No items added yet</p>
+                  <div className="text-center py-8 text-gray-500">
+                    <FileText className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                    <p className="text-sm">No items added yet</p>
                   </div>
                 )}
               </div>
 
               {/* Add Item Button */}
-              <div className="flex justify-end mt-4">
-                <Button type="button" onClick={addItem} className="flex items-center gap-2">
+              <div className="flex justify-end">
+                <Button type="button" onClick={addItem} size="sm" className="flex items-center gap-2 h-8">
                   <Plus className="w-4 h-4" />
                   Add Item
                 </Button>
               </div>
 
-              {/* Summary + Input Sidebar */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+              {/* Summary Section */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                <div></div> {/* Empty space */}
                 <div></div> {/* Empty space */}
                 
-                <div className="md:col-start-2">
-                  <Card className="max-w-sm ml-auto">
-                    <CardHeader className="pb-4">
-                      <CardTitle className="text-xl font-semibold border-b border-gray-200 pb-2">Invoice Summary</CardTitle>
+                <div className="md:col-start-3">
+                  <Card className="shadow-sm">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-base font-semibold">Summary</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-3 text-sm">
                       
                       {/* Tax Rate Input */}
                       <div className="flex justify-between items-center">
-                        <Label htmlFor="taxRate" className="text-sm">Tax Rate (%)</Label>
+                        <Label htmlFor="taxRate" className="text-xs">Tax Rate (%)</Label>
                         <Input
                           id="taxRate"
                           type="number"
@@ -455,13 +452,13 @@ export default function CreateInvoice() {
                           max="100"
                           value={taxRate}
                           onChange={(e) => setTaxRate(parseFloat(e.target.value) || 0)}
-                          className="w-24 text-right"
+                          className="w-20 text-right h-8 text-xs"
                         />
                       </div>
 
                       {/* Additional Discount Input */}
                       <div className="flex justify-between items-center">
-                        <Label htmlFor="discount" className="text-sm">Additional Discount ($)</Label>
+                        <Label htmlFor="discount" className="text-xs">Discount ($)</Label>
                         <Input
                           id="discount"
                           type="number"
@@ -469,7 +466,7 @@ export default function CreateInvoice() {
                           min="0"
                           value={discountAmount}
                           onChange={(e) => setDiscountAmount(parseFloat(e.target.value) || 0)}
-                          className="w-24 text-right"
+                          className="w-20 text-right h-8 text-xs"
                         />
                       </div>
 
@@ -478,21 +475,21 @@ export default function CreateInvoice() {
                       {/* Summary Rows */}
                       <div className="space-y-2">
                         <div className="flex justify-between py-1">
-                          <span className="text-gray-600">Subtotal:</span>
+                          <span className="text-gray-600">Subtotal</span>
                           <span>${subtotal.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between py-1">
-                          <span className="text-gray-600">Discount:</span>
+                          <span className="text-gray-600">Discount</span>
                           <span className="text-red-600">-${totalDiscount.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between py-1">
-                          <span className="text-gray-600">Tax ({taxRate}%):</span>
+                          <span className="text-gray-600">Tax ({taxRate}%)</span>
                           <span>${taxAmount.toFixed(2)}</span>
                         </div>
                         
                         {/* Final Total */}
-                        <div className="flex justify-between font-bold text-lg text-blue-600 border-t pt-2 mt-2">
-                          <span>Total:</span>
+                        <div className="flex justify-between font-bold text-base text-blue-600 border-t pt-2 mt-2">
+                          <span>Total</span>
                           <span>${finalTotal.toFixed(2)}</span>
                         </div>
                       </div>
@@ -501,14 +498,14 @@ export default function CreateInvoice() {
                 </div>
               </div>
 
-              {/* Action Buttons: Print & PDF */}
-              <div className="flex items-center justify-between pt-6 border-t">
+              {/* Action Buttons */}
+              <div className="flex items-center justify-between pt-4 border-t">
                 <div className="flex space-x-2">
-                  <Button type="button" variant="outline" className="flex items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" className="flex items-center gap-2 h-8">
                     <Printer className="w-4 h-4" />
-                    Print Invoice
+                    Print
                   </Button>
-                  <Button type="button" variant="outline" className="flex items-center gap-2">
+                  <Button type="button" variant="outline" size="sm" className="flex items-center gap-2 h-8">
                     <Download className="w-4 h-4" />
                     Download PDF
                   </Button>
@@ -518,14 +515,17 @@ export default function CreateInvoice() {
                   <Button 
                     type="button" 
                     variant="outline" 
+                    size="sm"
                     onClick={() => setLocation("/invoices")}
+                    className="h-8"
                   >
                     Cancel
                   </Button>
                   <Button 
                     type="submit" 
                     disabled={createInvoiceMutation.isPending || !selectedPatient || items.length === 0}
-                    className="flex items-center gap-2"
+                    size="sm"
+                    className="flex items-center gap-2 h-8"
                   >
                     {createInvoiceMutation.isPending ? (
                       <>
