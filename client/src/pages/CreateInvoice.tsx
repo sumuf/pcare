@@ -165,7 +165,7 @@ export default function CreateInvoice() {
     if (!selectedPatient) {
       toast({
         title: "Error",
-        description: "Please select a patient",
+        description: "Please select a patient from the search results",
         variant: "destructive",
       });
       return;
@@ -174,7 +174,30 @@ export default function CreateInvoice() {
     if (items.length === 0) {
       toast({
         title: "Error",
-        description: "Please add at least one item",
+        description: "Please add at least one medication item",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate all items have required fields
+    const invalidItems = items.filter(item => 
+      !item.medicationId || !item.medicationName || item.quantity <= 0 || item.unitPrice <= 0
+    );
+
+    if (invalidItems.length > 0) {
+      toast({
+        title: "Error",
+        description: "Please complete all medication details and ensure valid quantities and prices",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (finalTotal <= 0) {
+      toast({
+        title: "Error",
+        description: "Invoice total must be greater than $0.00",
         variant: "destructive",
       });
       return;
@@ -268,31 +291,50 @@ export default function CreateInvoice() {
                     <div className="relative">
                       <Input
                         type="text"
-                        placeholder="Search and select a patient..."
+                        placeholder="Search patient by name, email, or phone..."
                         value={selectedPatient ? `${selectedPatient.firstName} ${selectedPatient.lastName}` : ""}
                         onChange={(e) => {
-                          const searchTerm = e.target.value.toLowerCase();
-                          const matchingPatient = patients.find(p => 
-                            `${p.firstName} ${p.lastName}`.toLowerCase().includes(searchTerm)
-                          );
-                          if (matchingPatient) {
-                            handlePatientSelect(matchingPatient.id);
-                          } else if (e.target.value === "") {
+                          const searchValue = e.target.value;
+                          if (searchValue === "") {
                             setSelectedPatient(null);
                             setInvoiceData({ ...invoiceData, patientId: "" });
+                            return;
+                          }
+                          
+                          const searchTerm = searchValue.toLowerCase();
+                          const matchingPatient = patients.find(p => 
+                            `${p.firstName} ${p.lastName}`.toLowerCase().includes(searchTerm) ||
+                            p.email?.toLowerCase().includes(searchTerm) ||
+                            p.phone?.toLowerCase().includes(searchTerm)
+                          );
+                          
+                          if (matchingPatient) {
+                            handlePatientSelect(matchingPatient.id);
+                          } else {
+                            // Allow partial typing without clearing selection immediately
+                            if (!selectedPatient || !`${selectedPatient.firstName} ${selectedPatient.lastName}`.toLowerCase().includes(searchTerm)) {
+                              setSelectedPatient(null);
+                              setInvoiceData({ ...invoiceData, patientId: "" });
+                            }
                           }
                         }}
-                        className="w-full h-9"
+                        className="w-full h-9 pr-8"
                         list="patients-list"
                       />
+                      <User className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                       <datalist id="patients-list">
                         {patients.map((patient) => (
                           <option key={patient.id} value={`${patient.firstName} ${patient.lastName}`}>
-                            {patient.firstName} {patient.lastName}
+                            {patient.firstName} {patient.lastName} - {patient.email || patient.phone}
                           </option>
                         ))}
                       </datalist>
                     </div>
+                    {!selectedPatient && invoiceData.patientId === "" && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Start typing to search patients by name, email, or phone number
+                      </p>
+                    )}
                   </div>
 
                   {selectedPatient && (
@@ -331,36 +373,67 @@ export default function CreateInvoice() {
                       {items.map((item, index) => (
                         <tr key={index} className="hover:bg-gray-50">
                           <td className="px-3 py-2">
-                            <Input
-                              type="text"
-                              placeholder="Search medication..."
-                              value={item.medicationName}
-                              onChange={(e) => {
-                                const searchTerm = e.target.value.toLowerCase();
-                                const matchingMedication = medications.find(m => 
-                                  m.name.toLowerCase().includes(searchTerm)
-                                );
-                                if (matchingMedication) {
-                                  updateItem(index, 'medicationId', matchingMedication.id);
-                                } else if (e.target.value === "") {
-                                  updateItem(index, 'medicationId', "");
-                                  updateItem(index, 'medicationName', "");
-                                  updateItem(index, 'description', "");
-                                  updateItem(index, 'unitPrice', 0);
-                                } else {
-                                  updateItem(index, 'medicationName', e.target.value);
-                                }
-                              }}
-                              className="w-full h-8 text-xs"
-                              list={`medications-list-${index}`}
-                            />
-                            <datalist id={`medications-list-${index}`}>
-                              {medications.map((medication) => (
-                                <option key={medication.id} value={medication.name}>
-                                  {medication.name} - {medication.strength} {medication.dosageForm}
-                                </option>
-                              ))}
-                            </datalist>
+                            <div className="relative">
+                              <Input
+                                type="text"
+                                placeholder="Search by name, strength, or form..."
+                                value={item.medicationName || ""}
+                                onChange={(e) => {
+                                  const searchValue = e.target.value;
+                                  updateItem(index, 'medicationName', searchValue);
+                                  
+                                  if (searchValue === "") {
+                                    updateItem(index, 'medicationId', "");
+                                    updateItem(index, 'description', "");
+                                    updateItem(index, 'unitPrice', 0);
+                                    return;
+                                  }
+                                  
+                                  const searchTerm = searchValue.toLowerCase();
+                                  const matchingMedication = medications.find(m => 
+                                    m.name.toLowerCase().includes(searchTerm) ||
+                                    m.strength.toLowerCase().includes(searchTerm) ||
+                                    m.dosageForm.toLowerCase().includes(searchTerm)
+                                  );
+                                  
+                                  if (matchingMedication && searchValue === matchingMedication.name) {
+                                    updateItem(index, 'medicationId', matchingMedication.id);
+                                  }
+                                }}
+                                onBlur={(e) => {
+                                  const searchTerm = e.target.value.toLowerCase();
+                                  const exactMatch = medications.find(m => 
+                                    m.name.toLowerCase() === searchTerm
+                                  );
+                                  if (exactMatch) {
+                                    updateItem(index, 'medicationId', exactMatch.id);
+                                  }
+                                }}
+                                className="w-full h-8 text-xs pr-6"
+                                list={`medications-list-${index}`}
+                              />
+                              <FileText className="absolute right-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-gray-400" />
+                              <datalist id={`medications-list-${index}`}>
+                                {medications
+                                  .filter(medication => 
+                                    !item.medicationName || 
+                                    medication.name.toLowerCase().includes(item.medicationName.toLowerCase()) ||
+                                    medication.strength.toLowerCase().includes(item.medicationName.toLowerCase()) ||
+                                    medication.dosageForm.toLowerCase().includes(item.medicationName.toLowerCase())
+                                  )
+                                  .slice(0, 10)
+                                  .map((medication) => (
+                                    <option key={medication.id} value={medication.name}>
+                                      {medication.name} - {medication.strength} {medication.dosageForm} (${medication.price})
+                                    </option>
+                                  ))}
+                              </datalist>
+                            </div>
+                            {item.medicationName && !item.medicationId && (
+                              <p className="text-xs text-amber-600 mt-1">
+                                No exact match found. Please select from suggestions.
+                              </p>
+                            )}
                           </td>
                           
                           <td className="px-3 py-2 text-gray-600 text-xs">
@@ -371,21 +444,33 @@ export default function CreateInvoice() {
                             <Input
                               type="number"
                               min="1"
-                              value={item.quantity}
-                              onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 1)}
+                              max="999"
+                              value={item.quantity || ""}
+                              onChange={(e) => {
+                                const qty = parseInt(e.target.value) || 0;
+                                updateItem(index, 'quantity', Math.max(1, qty));
+                              }}
+                              placeholder="1"
                               className="text-right w-16 h-8 text-xs"
                             />
                           </td>
                           
                           <td className="px-3 py-2">
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min="0"
-                              value={item.unitPrice}
-                              onChange={(e) => updateItem(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                              className="text-right w-20 h-8 text-xs"
-                            />
+                            <div className="relative">
+                              <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-xs text-gray-500">$</span>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={item.unitPrice || ""}
+                                onChange={(e) => {
+                                  const price = parseFloat(e.target.value) || 0;
+                                  updateItem(index, 'unitPrice', Math.max(0, price));
+                                }}
+                                placeholder="0.00"
+                                className="text-right w-20 h-8 text-xs pl-6"
+                              />
+                            </div>
                           </td>
                           
                           <td className="px-3 py-2">
