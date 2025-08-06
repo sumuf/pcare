@@ -388,12 +388,12 @@ export default function CreateInvoice() {
                   <table className="w-full text-sm">
                     <thead className="bg-gray-100">
                       <tr>
-                        <th className="text-left font-medium text-gray-700 px-3 py-2">Item</th>
-                        <th className="text-left font-medium text-gray-700 px-3 py-2">Description</th>
-                        <th className="text-right font-medium text-gray-700 px-3 py-2">Quantity</th>
-                        <th className="text-right font-medium text-gray-700 px-3 py-2">Unit Price</th>
-                        <th className="text-right font-medium text-gray-700 px-3 py-2">Discount</th>
-                        <th className="text-right font-medium text-gray-700 px-3 py-2">Total</th>
+                        <th className="text-left font-medium text-gray-700 px-3 py-2 w-1/4">Item</th>
+                        <th className="text-left font-medium text-gray-700 px-3 py-2 w-1/4">Description</th>
+                        <th className="text-center font-medium text-gray-700 px-3 py-2 w-20">Quantity</th>
+                        <th className="text-center font-medium text-gray-700 px-3 py-2 w-24">Unit Price</th>
+                        <th className="text-center font-medium text-gray-700 px-3 py-2 w-20">Discount</th>
+                        <th className="text-right font-medium text-gray-700 px-3 py-2 w-20">Total</th>
                         <th className="w-10"></th>
                       </tr>
                     </thead>
@@ -470,7 +470,7 @@ export default function CreateInvoice() {
                             {item.description}
                           </td>
                           
-                          <td className="px-3 py-2">
+                          <td className="px-3 py-2 text-center">
                             <Input
                               type="number"
                               min="1"
@@ -481,11 +481,11 @@ export default function CreateInvoice() {
                                 updateItem(index, 'quantity', Math.max(1, qty));
                               }}
                               placeholder="1"
-                              className="text-right w-16 h-8 text-xs"
+                              className="text-center w-full h-8 text-xs"
                             />
                           </td>
                           
-                          <td className="px-3 py-2">
+                          <td className="px-3 py-2 text-center">
                             <div className="relative">
                               <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-xs text-gray-500">$</span>
                               <Input
@@ -498,20 +498,23 @@ export default function CreateInvoice() {
                                   updateItem(index, 'unitPrice', Math.max(0, price));
                                 }}
                                 placeholder="0.00"
-                                className="text-right w-20 h-8 text-xs pl-6"
+                                className="text-right w-full h-8 text-xs pl-6"
                               />
                             </div>
                           </td>
                           
-                          <td className="px-3 py-2">
-                            <Input
-                              type="number"
-                              min="0"
-                              max="100"
-                              value={item.discount}
-                              onChange={(e) => updateItem(index, 'discount', parseFloat(e.target.value) || 0)}
-                              className="text-right w-16 h-8 text-xs"
-                            />
+                          <td className="px-3 py-2 text-center">
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                min="0"
+                                max="100"
+                                value={item.discount}
+                                onChange={(e) => updateItem(index, 'discount', parseFloat(e.target.value) || 0)}
+                                className="text-center w-full h-8 text-xs"
+                              />
+                              <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs text-gray-500">%</span>
+                            </div>
                           </td>
                           
                           <td className="px-3 py-2 text-right font-medium text-sm">
