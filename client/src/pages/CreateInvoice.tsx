@@ -408,15 +408,6 @@ export default function CreateInvoice() {
                   <div className="text-center py-8 text-gray-500">
                     <FileText className="w-10 h-10 mx-auto mb-3 opacity-50" />
                     <p className="text-sm">No items added yet</p>
-                    <Button 
-                      type="button" 
-                      onClick={addItem} 
-                      size="sm" 
-                      className="flex items-center gap-2 h-8 mt-4"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Add Your First Item
-                    </Button>
                   </div>
                 )}
               </div>
