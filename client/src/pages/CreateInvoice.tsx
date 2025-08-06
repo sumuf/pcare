@@ -283,8 +283,13 @@ export default function CreateInvoice() {
                   <h1 className="text-2xl font-bold text-gray-900 mb-1">Invoice #{Date.now().toString().slice(-6)}</h1>
                   <p className="text-sm text-gray-600">Generated on {format(new Date(), "MMMM dd, yyyy, hh:mm a")}</p>
                 </div>
-                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                  <Settings className="w-4 h-4" />
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={handleClear}
+                  className="h-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                >
+                  Clear
                 </Button>
               </div>
 
@@ -638,15 +643,6 @@ export default function CreateInvoice() {
                     className="h-8"
                   >
                     Cancel
-                  </Button>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    size="sm"
-                    onClick={handleClear}
-                    className="h-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
-                  >
-                    Clear
                   </Button>
                   <Button 
                     type="submit" 
