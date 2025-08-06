@@ -221,6 +221,25 @@ export default function CreateInvoice() {
     createInvoiceMutation.mutate({ invoice, items: invoiceItems });
   };
 
+  // Handle clear form
+  const handleClear = () => {
+    setInvoiceData({
+      patientId: "",
+      issueDate: format(new Date(), "yyyy-MM-dd"),
+      dueDate: format(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), "yyyy-MM-dd"),
+      notes: "Thank you for your purchase. Please consult your doctor or pharmacist for any medication-related questions."
+    });
+    setItems([]);
+    setSelectedPatient(null);
+    setTaxRate(8.5);
+    setDiscountAmount(0);
+    
+    toast({
+      title: "Form Cleared",
+      description: "All fields have been reset",
+    });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Compact Header */}
@@ -619,6 +638,15 @@ export default function CreateInvoice() {
                     className="h-8"
                   >
                     Cancel
+                  </Button>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={handleClear}
+                    className="h-8 text-orange-600 hover:text-orange-700 hover:bg-orange-50 border-orange-200"
+                  >
+                    Clear
                   </Button>
                   <Button 
                     type="submit" 
