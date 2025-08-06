@@ -385,6 +385,21 @@ export default function CreateInvoice() {
                           </td>
                         </tr>
                       ))}
+                    {/* Embedded Add Item Button Row */}
+                      <tr className="hover:bg-gray-50 border-t border-gray-200">
+                        <td colSpan={7} className="px-3 py-4 text-center">
+                          <Button 
+                            type="button" 
+                            onClick={addItem} 
+                            size="sm" 
+                            variant="outline"
+                            className="flex items-center gap-2 h-8 mx-auto border-dashed border-gray-300 hover:border-blue-400 hover:bg-blue-50 text-gray-600 hover:text-blue-600"
+                          >
+                            <Plus className="w-4 h-4" />
+                            Add Item
+                          </Button>
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -393,16 +408,17 @@ export default function CreateInvoice() {
                   <div className="text-center py-8 text-gray-500">
                     <FileText className="w-10 h-10 mx-auto mb-3 opacity-50" />
                     <p className="text-sm">No items added yet</p>
+                    <Button 
+                      type="button" 
+                      onClick={addItem} 
+                      size="sm" 
+                      className="flex items-center gap-2 h-8 mt-4"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Add Your First Item
+                    </Button>
                   </div>
                 )}
-              </div>
-
-              {/* Add Item Button */}
-              <div className="flex justify-end">
-                <Button type="button" onClick={addItem} size="sm" className="flex items-center gap-2 h-8">
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </Button>
               </div>
 
               {/* Summary Section */}
