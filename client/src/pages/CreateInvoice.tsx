@@ -316,7 +316,6 @@ export default function CreateInvoice() {
                       <Input
                         type="text"
                         placeholder="Search patient by name, email, or phone..."
-                        value={selectedPatient ? `${selectedPatient.firstName} ${selectedPatient.lastName}` : ""}
                         onChange={(e) => {
                           const searchValue = e.target.value;
                           if (searchValue === "") {
@@ -332,14 +331,19 @@ export default function CreateInvoice() {
                             p.phone?.toLowerCase().includes(searchTerm)
                           );
                           
-                          if (matchingPatient) {
+                          if (matchingPatient && searchValue === `${matchingPatient.firstName} ${matchingPatient.lastName}`) {
                             handlePatientSelect(matchingPatient.id);
                           } else {
-                            // Allow partial typing without clearing selection immediately
-                            if (!selectedPatient || !`${selectedPatient.firstName} ${selectedPatient.lastName}`.toLowerCase().includes(searchTerm)) {
-                              setSelectedPatient(null);
-                              setInvoiceData({ ...invoiceData, patientId: "" });
-                            }
+                            // Clear selection when typing doesn't match any patient exactly
+                            setSelectedPatient(null);
+                            setInvoiceData({ ...invoiceData, patientId: "" });
+                          }
+                        }}
+                        onFocus={() => {
+                          // Clear the field when user focuses to allow easy retyping
+                          if (selectedPatient) {
+                            setSelectedPatient(null);
+                            setInvoiceData({ ...invoiceData, patientId: "" });
                           }
                         }}
                         className="w-full h-9 pr-8"
