@@ -265,18 +265,34 @@ export default function CreateInvoice() {
                   <h2 className="text-lg font-semibold text-gray-900 mb-2">Patient Information</h2>
                   
                   <div className="mb-3">
-                    <Select value={invoiceData.patientId} onValueChange={handlePatientSelect}>
-                      <SelectTrigger className="w-full h-9">
-                        <SelectValue placeholder="Select a patient" />
-                      </SelectTrigger>
-                      <SelectContent>
+                    <div className="relative">
+                      <Input
+                        type="text"
+                        placeholder="Search and select a patient..."
+                        value={selectedPatient ? `${selectedPatient.firstName} ${selectedPatient.lastName}` : ""}
+                        onChange={(e) => {
+                          const searchTerm = e.target.value.toLowerCase();
+                          const matchingPatient = patients.find(p => 
+                            `${p.firstName} ${p.lastName}`.toLowerCase().includes(searchTerm)
+                          );
+                          if (matchingPatient) {
+                            handlePatientSelect(matchingPatient.id);
+                          } else if (e.target.value === "") {
+                            setSelectedPatient(null);
+                            setInvoiceData({ ...invoiceData, patientId: "" });
+                          }
+                        }}
+                        className="w-full h-9"
+                        list="patients-list"
+                      />
+                      <datalist id="patients-list">
                         {patients.map((patient) => (
-                          <SelectItem key={patient.id} value={patient.id}>
+                          <option key={patient.id} value={`${patient.firstName} ${patient.lastName}`}>
                             {patient.firstName} {patient.lastName}
-                          </SelectItem>
+                          </option>
                         ))}
-                      </SelectContent>
-                    </Select>
+                      </datalist>
+                    </div>
                   </div>
 
                   {selectedPatient && (
